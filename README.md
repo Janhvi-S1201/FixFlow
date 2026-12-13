@@ -175,7 +175,7 @@ Issues encountered and resolved during local bring-up:
 2. **Cookie auth + CSRF, not Bearer tokens.** The backend sets an HttpOnly `fixflow_token` cookie and its CSRF middleware rejects mutations lacking the `x-requested-with: FixFlow` header. The frontend was adapted accordingly (`withCredentials`, custom header on every request, session bootstrap via `GET /auth/me`).
 3. **Strict status-transition table.** The backend rejects transitions outside `TRANSITIONS` (e.g. technicians can only accept from `Assigned`, resolve only from `In Progress` with notes; admins can only return `Rejected → Pending`). The UI only renders actions the current status/role permits.
 4. **Backend test suite could not complete locally** — `mongodb-memory-server` timed out downloading the `mongod` binary (network). Tests are written and should run in CI or on a faster connection; not a code failure.
-5. **CodeZero VS Code extension requires VS Code ≥ 1.90** — the installed VS Code (1.85.1) is too old. The extension was installed into Devin Desktop (VS Code ^1.90-compatible) and manually registered under `~/.vscode/extensions` for when VS Code is updated.
+5. **CodeZero VS Code extension requires VS Code ≥ 1.90** — The extension requires VS Code ≥ 1.90, while the installed VS Code version was 1.85.1. The extension's compatibility requirement was documented during setup.
 
 Remaining known limitations:
 
