@@ -86,7 +86,7 @@ cp .env.example .env   # then fill in the values
 Required `.env` values:
 ```
 NODE_ENV=development
-PORT=5000
+PORT=5001
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/fixflow?retryWrites=true&w=majority
 JWT_SECRET=<at least 32 random characters>
 JWT_EXPIRES_HOURS=24
@@ -105,7 +105,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # VITE_API_URL=http://localhost:5000/api
+cp .env.example .env   # VITE_API_URL=http://localhost:5001/api
 ```
 
 ### 3. Seed demo data
@@ -119,7 +119,7 @@ Creates demo accounts (idempotent — safe to re-run) and sample complaints acro
 
 ```bash
 # Terminal 1 — API
-cd server && npm run dev        # http://localhost:5000  (health: /api/health)
+cd server && npm run dev        # http://localhost:5001  (health: /api/health)
 
 # Terminal 2 — Frontend
 cd frontend && npm run dev      # http://localhost:5173
@@ -163,8 +163,8 @@ Captured against the live local stack (React frontend on :5173, Express API on :
 
 ## Testing approach
 
-- Backend: Jest + Supertest suites (`auth`, `authorization`, `complaints`, `models`) run against an in-memory MongoDB replica set — covering registration, duplicate email, login, session handling, role enforcement, complaint CRUD, assignment, status transitions, reopen rules and activity logging.
-- Manual verification: `scripts/verifyAuth.js` and `scripts/verifyWorkflow.js` exercise the live API; login → `/auth/me` → `/admin/dashboard` was verified end-to-end with cookie auth via curl.
+- Backend:Jest + Supertest test suites cover authentication, authorization, complaint workflows, status transitions, reopening and activity logging. The suites are written, but local execution could not be completed because 'mongodb-memory-server' timed out while downloading the MongoDB binary.
+- Manual API verification: Authentication and complaint workflows were tested using the verification scripts and live API requests.
 - Frontend: production build (`npm run build`) passes; every visible action is wired to a real endpoint with loading, error and empty states; all three role dashboards were rendered and verified with real API data via headless Chrome.
 
 ## Limitations found while testing and debugging
