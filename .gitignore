@@ -5,3 +5,35 @@ dist/
 *.log
 .DS_Store
 server/uploads/
+
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+server/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+
+# Local databases and uploads
+*.db
+*.sqlite
+server/uploads/
+uploads/
+
+# Editor
+.vscode/
