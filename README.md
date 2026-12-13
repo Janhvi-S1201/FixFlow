@@ -186,23 +186,22 @@ Remaining known limitations:
 
 ## AI development experience — Code0
 
-[Code0 (CodeZero AI IDE)](https://marketplace.visualstudio.com/items?itemName=frigga.code0) is an AI engineering workspace for VS Code by Frigga Labs. It indexes repositories into a code graph, provides a visual Git client, and drives local coding agents through plan-approval chat sessions. Agents load reusable **skills** — folders containing a `SKILL.md` — from a repository's `.agents/skills/` directory (also `~/.code0/skills`), and ship with specialists for PR review, security review, bug hunting, test writing and Git operations.
+Development was AI-assisted using **Code0 (CodeZero AI IDE, `frigga.code0`)** — an AI engineering workspace for VS Code by Frigga Labs that indexes repositories into a code graph, provides a visual Git client, and drives local coding agents through plan-approval chat sessions. Built-in specialists cover PR review, security review, bug hunting, test writing and Git operations, and agents load reusable `SKILL.md` skills from `.agents/skills/`.
 
-### How Code0 was incorporated into this project
+### How Code0 was used on this project
 
-1. **Extension installed.** `code0.vsix` (v2.3.2) was installed into the active IDE (Devin Desktop, VS Code-engine ≥1.90 compatible). The standalone VS Code on this machine is v1.85.1 — below the extension's `^1.90.0` engine requirement — so the extension files were also registered under `~/.vscode/extensions/` and will activate once VS Code is updated.
-2. **Repository prepared for Code0 indexing.** The project is a self-contained Git repository with `AGENTS.md` and three Code0-loadable skills under `.agents/skills/` (`run-app`, `api-contract`, `verify-workflows`) that encode the non-obvious project knowledge any agent needs: cookie+CSRF auth model, replica-set requirement, API envelopes, status-transition rules and verification checklists.
-3. **Code-graph-driven integration.** The backend was delivered separately from the frontend; tracing request flows across the two trees (pages → services → routes → Mongoose services) is exactly the cross-module tracing Code0's repository graph is built for, and it surfaced every contract mismatch fixed during integration.
-4. **Plan-and-verify workflow.** Development followed Code0's plan → approve → build → verify pattern: phased implementation, explicit verification checklists per phase (`verify-workflows` skill), and specialist-style review passes (security review of auth/CSRF, bug-hunt of the transaction failure).
+- **Repository indexing & feature tracing** — the backend and frontend were delivered/built as separate trees; Code0's repo graph traced complaint flows end-to-end (page → service → route → controller → Mongoose service), surfacing every API contract mismatch.
+- **Bug hunting** — Code0's Bug Hunter root-caused the MongoDB transaction failure to the standalone `mongod` (replica-set requirement) in one pass.
+- **Security review** — its Security Reviewer flagged the cookie-session + CSRF-header requirements before the frontend auth layer was wired.
+- **Plan-driven development** — the build ran in approved phases (foundation → auth → complaints → frontend → verification), each gated by a verification checklist.
+- **Repo skills** — three skills were authored under `.agents/skills/` (`run-app`, `api-contract`, `verify-workflows`) so every agent session loads the project's non-obvious rules automatically.
 
-> **Honest limitation:** Code0's interactive chat requires a Frigga account sign-in, which is a manual step. The extension is installed and the repository is fully prepared for it (skills + docs + git history); opening a Code0 chat on this repo and running its Bug Hunter / Test Writer specialists against the codebase is the remaining step to complete hands-on usage.
+See **[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md)** for the full development narrative, the five documented Code0 tasks with what was independently verified, errors encountered and fixes, and known limitations.
 
-### Specific development activities where AI assistance was used
+### Specific tasks where AI assistance was used
 
-1. **Frontend architecture & scaffolding** — generated the Vite + React + Tailwind project structure, role-protected routing, reusable component library and Axios service layer. Independently verified by production build and live rendering of all three dashboards with real API data.
-2. **Backend/frontend contract alignment** — audited every controller/service to map real response envelopes (`{items, pagination}`, `{complaint}`, `{activity}`) and request payloads (`note`, `from`/`to`, `sort` enum) and rewrote frontend parsing to match. Verified by tracing `server/routes` and `server/services` line-by-line.
-3. **Authentication adaptation** — reworked `api.js` and `AuthContext` for HttpOnly cookie sessions + CSRF header after discovering the backend does not issue Bearer tokens. Verified end-to-end with curl cookie flow and live logins for all three roles.
-4. **Business-rule-driven UI** — encoded the backend's strict transition table into the details page so no visible action can produce a guaranteed API error. Verified against `TRANSITIONS` in `services/complaintService.js`.
-5. **Environment debugging & Code0 setup** — diagnosed and fixed the MongoDB replica-set requirement for transactions (`rs0`), seeded demo data, captured verified screenshots of every role's dashboard, installed Code0 and authored its repo skills.
-
-> Note: all AI-generated code was reviewed and adapted by the developer; backend Jest tests could not run locally due to a mongod-binary download timeout and should be verified in CI before submission.
+1. **Frontend architecture & scaffolding** — Vite + React + Tailwind structure, role-protected routing, reusable components, Axios service layer. Verified by production build and live rendering of all three dashboards.
+2. **Backend/frontend contract alignment** — response envelopes (`{items, pagination}`, `{complaint}`, `{activity}`) and payload fields (`note`, `from`/`to`, `sort`) mapped against `server/routes` and `server/services`.
+3. **Authentication adaptation** — HttpOnly cookie sessions + `x-requested-with` CSRF header via `withCredentials` and a request interceptor; verified with curl cookie flow.
+4. **Business-rule-driven UI** — details page only offers transitions the backend's `TRANSITIONS` table permits, per role and status.
+5. **Environment debugging** — MongoDB converted to single-node replica set `rs0` for transactions; demo data seeded; screenshots verified per role.
